@@ -1,177 +1,1259 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#10131a">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Budg v2">
-  <meta name="description" content="Личный учёт доходов, расходов и кредитов">
-  <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
-  <link rel="icon" href="./icons/icon-192.png">
-  <link rel="stylesheet" href="./css/styles.css">
-  <title>Budg v2</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0d0d0d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Budg v2">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<title>Budg v2 — гибкий финансовый план</title>
+<style>
+:root{
+  --page:#0d0d0d;
+  --surface:#1a1a19;
+  --surface-2:#222221;
+  --ink:#ffffff;
+  --ink-2:#c3c2b7;
+  --muted:#898781;
+  --grid:#2c2c2a;
+  --baseline:#383835;
+  --border:rgba(255,255,255,0.10);
+  --accent:#3987e5;
+  --good:#0ca30c;
+  --warning:#fab219;
+  --critical:#d03b3b;
+  --s1:#3987e5; --s2:#199e70; --s3:#c98500; --s4:#008300;
+  --s5:#9085e9; --s6:#e66767; --s7:#d55181; --s8:#d95926;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{
+  background:var(--page);
+  color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:15px;
+  line-height:1.45;
+  padding:calc(16px + env(safe-area-inset-top)) 16px calc(50px + env(safe-area-inset-bottom));
+  -webkit-text-size-adjust:100%;
+}
+.wrap{max-width:1080px;margin:0 auto}
+
+/* ---------- header ---------- */
+header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:20px}
+h1{font-size:20px;font-weight:600}
+.month-nav{display:flex;align-items:center;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:4px}
+.month-nav button{background:none;border:none;color:var(--ink-2);font-size:16px;cursor:pointer;padding:6px 12px;border-radius:7px}
+.month-nav button:hover{background:var(--surface-2);color:var(--ink)}
+.month-name{font-weight:600;min-width:150px;text-align:center;text-transform:capitalize}
+.hdr-actions{display:flex;gap:8px}
+
+/* ---------- buttons & inputs ---------- */
+.btn{background:var(--surface);border:1px solid var(--border);color:var(--ink-2);padding:8px 14px;border-radius:9px;font-size:13.5px;cursor:pointer;font-family:inherit}
+.btn:hover{background:var(--surface-2);color:var(--ink)}
+.btn-primary{background:var(--accent);border-color:transparent;color:#fff;font-weight:600}
+.btn-primary:hover{background:#2a78d6;color:#fff}
+.btn-ghost{background:none;border:none;color:var(--muted);cursor:pointer;font-size:13px;padding:4px 8px;border-radius:6px}
+.btn-ghost:hover{color:var(--ink);background:var(--surface-2)}
+input,select{background:var(--surface-2);border:1px solid var(--border);color:var(--ink);padding:8px 10px;border-radius:8px;font-size:14px;font-family:inherit;outline:none;min-width:0}
+input:focus,select:focus{border-color:var(--accent)}
+input:disabled{opacity:.75;border-style:dashed;cursor:default}
+input[type=number]{-moz-appearance:textfield}
+input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none}
+input[type=date]{color-scheme:dark}
+input[type=checkbox]{width:15px;height:15px;accent-color:var(--accent);cursor:pointer}
+
+/* ---------- stat tiles ---------- */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:20px}
+.tile{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 18px}
+.tile .lbl{font-size:13px;color:var(--muted);margin-bottom:6px}
+.tile .val{font-size:26px;font-weight:600;letter-spacing:-.01em}
+.tile .sub{font-size:12.5px;color:var(--ink-2);margin-top:4px}
+.pos{color:var(--good)} .neg{color:var(--critical)}
+
+/* ---------- cards / layout ---------- */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+@media(max-width:840px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:16px}
+.grid2 .card{margin-bottom:0}
+.card h2{font-size:15px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card h2 .hint{font-size:12px;color:var(--muted);font-weight:400}
+
+/* ---------- salary calc ---------- */
+.oklad-box{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:12px}
+.oklad-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.oklad-row label{font-size:13.5px;color:var(--ink-2)}
+.oklad-row input[type=number]{width:130px;text-align:right}
+.auto-row{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:13px;color:var(--ink-2);cursor:pointer;user-select:none}
+.wd-info{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.5}
+.wd-info b{color:var(--ink-2);font-weight:500}
+
+/* ---------- income rows ---------- */
+.inc-row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--grid)}
+.inc-row:last-of-type{border-bottom:none}
+.inc-name{flex:1;font-size:14px;min-width:80px}
+.inc-name .tag{display:inline-block;font-size:11px;color:var(--muted);border:1px solid var(--border);border-radius:5px;padding:1px 6px;margin-left:6px;vertical-align:1px}
+.inc-row input[type=date]{width:128px;font-size:13px;padding:6px 8px}
+.inc-row input.amount{width:104px;text-align:right;font-size:14px;padding:6px 8px}
+.inc-row select{font-size:12.5px;padding:6px 6px}
+.del{background:none;border:none;color:var(--muted);cursor:pointer;font-size:15px;padding:4px 6px;border-radius:6px;line-height:1}
+.del:hover{color:var(--critical);background:var(--surface-2)}
+
+/* ---------- stage blocks / plan rows ---------- */
+.stage-sum{font-size:12px;color:var(--muted);font-weight:400}
+.plan-row{display:grid;grid-template-columns:24px 1fr 92px 26px;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--grid)}
+.pay-check{display:flex;align-items:center;justify-content:center}
+.pay-check input{width:17px;height:17px;accent-color:var(--good)}
+.plan-info{min-width:0}
+.plan-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:5px}
+.cat-name{display:flex;align-items:center;gap:8px;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.plan-nums{font-size:12px;color:var(--muted);white-space:nowrap}
+.paid-mark{color:var(--good)}
+.plan-row.paid .cat-name{color:var(--muted)}
+.plan-row.paid .plan-info{opacity:.85}
+.meter{height:6px;background:var(--surface-2);border-radius:3px;overflow:hidden}
+.meter i{display:block;height:100%;border-radius:3px;background:var(--good);transition:width .25s}
+.plan-row input.plan-amount{text-align:right;font-size:13px;padding:6px 8px;width:100%}
+.stage-add{display:flex;gap:8px;margin-top:12px}
+.stage-add select{flex:1}
+.stage-total{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:11px;border-top:1px solid var(--baseline);font-size:13px;color:var(--ink-2)}
+.stage-total b{font-weight:600;color:var(--ink)}
+.free-pos{color:var(--good)} .free-neg{color:var(--critical)}
+
+/* ---------- categories manage ---------- */
+.catm-row{display:flex;align-items:center;gap:9px;padding:6px 0;border-bottom:1px solid var(--grid)}
+.catm-row:last-of-type{border-bottom:none}
+.catm-row input{flex:1;font-size:13.5px;padding:6px 9px}
+.cat-add{display:flex;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--grid)}
+.cat-add input{flex:1}
+
+/* ---------- credits ---------- */
+.credit-form{display:grid;grid-template-columns:1.4fr 1fr .8fr 1fr .7fr auto;gap:8px;margin-bottom:14px}
+@media(max-width:840px){.credit-form{grid-template-columns:1fr 1fr}.credit-form .btn-primary{grid-column:1/-1}}
+.credit-summary{margin-top:12px;padding-top:11px;border-top:1px solid var(--baseline);font-size:13px;color:var(--ink-2)}
+.credit-summary b{color:var(--ink);font-weight:600}
+.warn-text{color:var(--warning)}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;color:var(--muted);text-align:left;font-weight:500;padding:6px 8px;border-bottom:1px solid var(--baseline)}
+td{padding:8px;border-bottom:1px solid var(--grid);font-size:13.5px}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th.num{text-align:right}
+tr:hover td{background:var(--surface-2)}
+
+/* ---------- chart ---------- */
+.chart-row{display:grid;grid-template-columns:170px 1fr 155px;gap:10px;align-items:center;padding:5px 0}
+@media(max-width:640px){.chart-row{grid-template-columns:110px 1fr 120px}}
+.chart-row .cat-name{font-size:13px;color:var(--ink-2)}
+.bar-track{position:relative;height:22px}
+.bar{position:absolute;left:0;top:2px;height:18px;border-radius:0 4px 4px 0;min-width:2px;transition:width .3s;cursor:default}
+.plan-tick{position:absolute;top:0;width:2px;height:22px;background:var(--ink-2);opacity:.7;border-radius:1px}
+.chart-val{font-size:13px;color:var(--ink-2);text-align:right;font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:16px;margin-top:12px;padding-top:10px;border-top:1px solid var(--grid);font-size:12px;color:var(--muted);flex-wrap:wrap}
+.legend span{display:flex;align-items:center;gap:6px}
+.lg-bar{width:14px;height:8px;border-radius:2px;background:var(--baseline)}
+.lg-tick{width:2px;height:12px;background:var(--ink-2);border-radius:1px}
+.tooltip{position:fixed;z-index:50;background:var(--surface-2);border:1px solid var(--border);border-radius:9px;padding:8px 11px;font-size:12.5px;pointer-events:none;display:none;box-shadow:0 6px 20px rgba(0,0,0,.45);max-width:240px}
+.tooltip b{font-weight:600}
+.tooltip .tt-line{color:var(--ink-2);white-space:nowrap}
+
+.empty{color:var(--muted);font-size:13.5px;padding:14px 0;text-align:center}
+
+/* ---------- мобильная вёрстка ---------- */
+@media(max-width:640px){
+  body{font-size:14px}
+  header{justify-content:center}
+  .month-nav{order:-1;width:100%;justify-content:space-between}
+  .tiles{grid-template-columns:1fr 1fr;gap:9px}
+  .tile{padding:12px 13px}
+  .tile .val{font-size:20px}
+  .card{padding:14px}
+  .inc-row{flex-wrap:wrap}
+  .inc-row input[type=date]{flex:1}
+  .inc-name .tag{display:none}
+  .oklad-row input[type=number]{width:110px}
+  .plan-row{grid-template-columns:22px 1fr 80px 20px;gap:6px}
+  .plan-top{flex-wrap:wrap}
+  .plan-nums{font-size:11px}
+  .chart-val{font-size:11px}
+}
+
+/* ---------- toast / note ---------- */
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--surface-2);border:1px solid var(--border);color:var(--ink);padding:10px 18px;border-radius:10px;font-size:13.5px;display:none;z-index:99;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.note{font-size:12.5px;color:var(--muted);margin-top:14px;text-align:center}
+.cloud-grid{display:grid;grid-template-columns:minmax(220px,1fr) minmax(280px,1.4fr);gap:16px;align-items:start}
+.cloud-form{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cloud-form .wide{grid-column:1/-1}
+.cloud-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.cloud-status{display:flex;align-items:flex-start;gap:9px;color:var(--ink-2);font-size:13px;line-height:1.5}
+.sync-dot{width:9px;height:9px;border-radius:50%;background:var(--muted);margin-top:5px;flex:none}
+.sync-dot.ok{background:var(--good)} .sync-dot.busy{background:var(--warning)} .sync-dot.error{background:var(--critical)}
+.privacy-box{padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);font-size:12.5px;color:var(--muted);line-height:1.55}
+.privacy-box b{color:var(--ink-2)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:640px){.cloud-grid{grid-template-columns:1fr}.cloud-form{grid-template-columns:1fr}.cloud-form .wide{grid-column:auto}}
+</style>
 </head>
 <body>
-  <div class="app-shell">
-    <header class="topbar">
-      <div>
-        <p class="eyebrow">Личный финансовый план</p>
-        <h1>Budg <span>v2</span></h1>
-      </div>
-      <button class="icon-button" id="themeToggle" type="button" aria-label="Сменить тему">◐</button>
-    </header>
+<div class="wrap">
+  <header>
+    <h1>Budg <span style="color:var(--accent)">v2</span></h1>
+    <div class="month-nav">
+      <button id="prevM" title="Предыдущий месяц">‹</button>
+      <div class="month-name" id="monthName"></div>
+      <button id="nextM" title="Следующий месяц">›</button>
+    </div>
+    <div class="hdr-actions">
+      <button class="btn" id="btnExport">⬇ Сохранить данные</button>
+      <button class="btn" id="btnImport">⬆ Загрузить</button>
+      <input type="file" id="fileImport" accept=".json" style="display:none">
+    </div>
+  </header>
 
-    <nav class="month-switcher" aria-label="Переключение месяца">
-      <button class="icon-button" id="prevMonth" type="button" aria-label="Предыдущий месяц">‹</button>
-      <button class="month-label" id="monthLabel" type="button" title="Вернуться к текущему месяцу"></button>
-      <button class="icon-button" id="nextMonth" type="button" aria-label="Следующий месяц">›</button>
-    </nav>
-
-    <main>
-      <section class="summary-grid" aria-label="Сводка">
-        <article class="summary-card income">
-          <span>Доходы</span>
-          <strong id="incomeTotal">0 ₽</strong>
-          <small id="incomeCount">0 операций</small>
-        </article>
-        <article class="summary-card expense">
-          <span>Расходы</span>
-          <strong id="expenseTotal">0 ₽</strong>
-          <small id="expenseCount">0 операций</small>
-        </article>
-        <article class="summary-card balance">
-          <span>Остаток</span>
-          <strong id="balanceTotal">0 ₽</strong>
-          <small>доходы − расходы</small>
-        </article>
-        <article class="summary-card plan">
-          <span>К оплате</span>
-          <strong id="plannedTotal">0 ₽</strong>
-          <small id="plannedCount">0 платежей</small>
-        </article>
-      </section>
-
-      <section class="card quick-add">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow">Новая операция</p>
-            <h2>Добавить за несколько секунд</h2>
-          </div>
-        </div>
-        <form id="transactionForm" class="transaction-form">
-          <div class="segmented" role="group" aria-label="Тип операции">
-            <input type="radio" name="transactionType" id="typeExpense" value="expense" checked>
-            <label for="typeExpense">Расход</label>
-            <input type="radio" name="transactionType" id="typeIncome" value="income">
-            <label for="typeIncome">Доход</label>
-          </div>
-          <label>
-            <span>Название</span>
-            <input id="transactionName" type="text" maxlength="60" placeholder="Например, продукты" required>
-          </label>
-          <div class="two-columns">
-            <label>
-              <span>Сумма, ₽</span>
-              <input id="transactionAmount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0" required>
-            </label>
-            <label>
-              <span>Категория</span>
-              <select id="transactionCategory"></select>
-            </label>
-          </div>
-          <div class="two-columns">
-            <label>
-              <span>Дата</span>
-              <input id="transactionDate" type="date" required>
-            </label>
-            <label class="checkbox-label">
-              <input id="transactionPlanned" type="checkbox">
-              <span>Запланировано, ещё не оплачено</span>
-            </label>
-          </div>
-          <button class="primary-button" type="submit">Добавить операцию</button>
-        </form>
-      </section>
-
-      <section class="dashboard-grid">
-        <article class="card">
-          <div class="section-heading">
-            <div>
-              <p class="eyebrow">Операции месяца</p>
-              <h2>Доходы и расходы</h2>
-            </div>
-            <select id="transactionFilter" class="compact-select" aria-label="Фильтр операций">
-              <option value="all">Все</option>
-              <option value="expense">Расходы</option>
-              <option value="income">Доходы</option>
-              <option value="planned">Запланированные</option>
-            </select>
-          </div>
-          <div id="transactionList" class="list"></div>
-        </article>
-
-        <article class="card">
-          <div class="section-heading">
-            <div>
-              <p class="eyebrow">Структура расходов</p>
-              <h2>По категориям</h2>
-            </div>
-          </div>
-          <div id="categoryChart" class="category-chart"></div>
-        </article>
-      </section>
-
-      <section class="dashboard-grid">
-        <article class="card">
-          <div class="section-heading">
-            <div>
-              <p class="eyebrow">Кредиты</p>
-              <h2>Остаток и прогноз</h2>
-            </div>
-          </div>
-          <form id="creditForm" class="inline-form">
-            <input id="creditName" type="text" maxlength="50" placeholder="Название" required>
-            <input id="creditBalance" type="number" min="0" step="0.01" placeholder="Остаток ₽" required>
-            <input id="creditPayment" type="number" min="0.01" step="0.01" placeholder="Платёж ₽" required>
-            <button class="secondary-button" type="submit">Добавить</button>
-          </form>
-          <div id="creditList" class="list"></div>
-        </article>
-
-        <article class="card">
-          <div class="section-heading">
-            <div>
-              <p class="eyebrow">Настройки</p>
-              <h2>Категории и данные</h2>
-            </div>
-          </div>
-          <form id="categoryForm" class="inline-form category-form">
-            <input id="categoryName" type="text" maxlength="30" placeholder="Новая категория" required>
-            <button class="secondary-button" type="submit">Добавить</button>
-          </form>
-          <div id="categoryManager" class="chip-list"></div>
-          <div class="data-actions">
-            <button class="secondary-button" id="exportData" type="button">Сохранить копию</button>
-            <button class="secondary-button" id="importData" type="button">Загрузить копию</button>
-            <input id="importFile" type="file" accept="application/json,.json" hidden>
-            <button class="danger-button" id="resetData" type="button">Очистить данные</button>
-          </div>
-          <p class="privacy-note">Все финансовые данные хранятся только в браузере на этом устройстве.</p>
-        </article>
-      </section>
-    </main>
-
-    <footer>
-      <span>Budg v2</span>
-      <span id="saveStatus">Данные сохранены</span>
-    </footer>
+  <div class="tiles">
+    <div class="tile"><div class="lbl">Поступления за месяц</div><div class="val pos" id="tIncome">0 ₽</div><div class="sub" id="tIncomeSub"></div></div>
+    <div class="tile"><div class="lbl">Оплачено за месяц</div><div class="val" id="tExpense">0 ₽</div><div class="sub" id="tExpenseSub"></div></div>
+    <div class="tile"><div class="lbl">Остаток</div><div class="val" id="tBalance">0 ₽</div><div class="sub">поступления − оплаченное</div></div>
+    <div class="tile"><div class="lbl">План расходов</div><div class="val" id="tPlan">—</div><div class="sub" id="tPlanSub"></div></div>
   </div>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="./js/storage.js"></script>
-  <script src="./js/app.js"></script>
+  <div class="grid2">
+    <div class="card">
+      <h2>Поступления <span class="hint">аванс и зарплата</span></h2>
+      <div class="oklad-box">
+        <div class="oklad-row">
+          <label for="oklad">Доход в месяц (на руки)</label>
+          <input type="number" id="oklad" min="0" step="1000" placeholder="0"> <span style="color:var(--muted)">₽</span>
+        </div>
+        <label class="auto-row"><input type="checkbox" id="autoCalc"> считать аванс и зарплату по производственному календарю РФ</label>
+        <div class="wd-info" id="wdInfo"></div>
+      </div>
+      <div id="incomeList"></div>
+      <div style="margin-top:10px"><button class="btn-ghost" id="addIncome">+ Добавить свой доход</button></div>
+    </div>
+
+    <div class="card">
+      <h2>Категории расходов <span class="hint">переименование и удаление</span></h2>
+      <div id="catManage"></div>
+      <div class="cat-add">
+        <input type="text" id="newCatName" placeholder="Новая категория…" maxlength="30">
+        <button class="btn" id="addCat">Добавить</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>Платежи с аванса <span class="stage-sum" id="sumA"></span></h2>
+      <div id="stageA"></div>
+      <div class="stage-add">
+        <select id="addSelA"></select>
+        <button class="btn" id="addBtnA">+ В этап</button>
+      </div>
+      <div class="stage-total" id="totalA"></div>
+    </div>
+
+    <div class="card">
+      <h2>Платежи с зарплаты <span class="stage-sum" id="sumS"></span></h2>
+      <div id="stageS"></div>
+      <div class="stage-add">
+        <select id="addSelS"></select>
+        <button class="btn" id="addBtnS">+ В этап</button>
+      </div>
+      <div class="stage-total" id="totalS"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Кредиты <span class="hint">переплата и дата закрытия считаются автоматически</span></h2>
+    <div class="credit-form">
+      <input type="text" id="crName" placeholder="Название (Ипотека…)" maxlength="40">
+      <input type="number" id="crSum" placeholder="Остаток долга, ₽" min="0" step="1000">
+      <input type="number" id="crRate" placeholder="Ставка, %" min="0" step="0.1">
+      <input type="number" id="crPay" placeholder="Платёж/мес, ₽" min="0" step="100">
+      <input type="number" id="crDay" placeholder="День" min="1" max="31" title="День платежа (число месяца)">
+      <button class="btn btn-primary" id="addCredit">Добавить</button>
+    </div>
+    <div id="creditTable"></div>
+    <div class="credit-summary" id="creditSummary" style="display:none"></div>
+  </div>
+
+  <div class="card">
+    <h2>Платежи по категориям</h2>
+    <div id="chart"></div>
+    <div class="legend">
+      <span><i class="lg-bar"></i> оплачено</span>
+      <span><i class="lg-tick"></i> план на месяц (аванс + зарплата)</span>
+    </div>
+  </div>
+
+  <div class="card" id="cloudCard">
+    <h2>Облачная синхронизация <span class="hint">между компьютером и iPhone</span></h2>
+    <div class="cloud-grid">
+      <div>
+        <div class="cloud-status">
+          <span class="sync-dot" id="cloudDot"></span>
+          <span id="cloudStatus">Проверяю настройку облака…</span>
+        </div>
+        <div class="cloud-actions" id="cloudActions" hidden>
+          <button class="btn btn-primary" id="syncCloud">Синхронизировать</button>
+          <button class="btn" id="pushCloud">Отправить это устройство</button>
+          <button class="btn" id="pullCloud">Загрузить из облака</button>
+          <button class="btn-ghost" id="signOutCloud">Отключить</button>
+          <button class="btn-ghost" id="forgetCloud">Забыть токен</button>
+        </div>
+      </div>
+      <div>
+        <form class="cloud-form" id="cloudForm">
+          <input id="githubOwner" autocomplete="username" placeholder="Владелец GitHub, например wfdday" required>
+          <input id="githubRepo" placeholder="Приватный репозиторий, например Budg-data" required>
+          <input class="wide" type="password" id="githubToken" autocomplete="off" placeholder="Fine-grained token GitHub">
+          <input class="wide" type="password" id="cloudPassword" autocomplete="current-password" minlength="10" placeholder="Пароль шифрования (минимум 10 символов)" required>
+          <label class="auto-row wide"><input type="checkbox" id="rememberGithubToken"> сохранить токен только на этом устройстве</label>
+          <button class="btn btn-primary wide" id="connectCloud" type="submit">Подключить приватный GitHub</button>
+        </form>
+        <div class="privacy-box" style="margin-top:10px">
+          <b>Личное GitHub-облако:</b> бюджет записывается в <code>budget.enc.json</code> в отдельном приватном репозитории. Содержимое зашифровано AES-GCM до отправки. Пароль шифрования не сохраняется; без него восстановить облачную копию невозможно.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note">Данные автоматически сохраняются на устройстве и, после настройки облака, синхронизируются между устройствами. Экспорт JSON остаётся независимой резервной копией.</div>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+<div class="toast" id="toast"></div>
+
+<script src="js/cloud.js"></script>
+<script>
+/* ================= производственный календарь РФ ================= */
+const RU_CAL = {
+  2025: { status:'approved',
+    off:['01-01','01-02','01-03','01-06','01-07','01-08','05-01','05-02','05-08','05-09','06-12','06-13','11-03','11-04','12-31'],
+    workWknd:['11-01'] },
+  2026: { status:'approved',
+    off:['01-01','01-02','01-05','01-06','01-07','01-08','01-09','02-23','03-09','05-01','05-11','06-12','11-04','12-31'],
+    workWknd:[] },
+  2027: { status:'project',
+    off:['01-01','01-04','01-05','01-06','01-07','01-08','02-22','02-23','03-08','05-03','05-10','06-14','11-04','11-05','12-31'],
+    workWknd:['02-20'] },
+};
+const CAL_STATUS = {
+  approved:'календарь утверждён Правительством РФ',
+  project:'по проекту Минтруда (постановление ещё не принято)',
+  estimate:'приблизительно: переносы выходных на этот год ещё не утверждены'
+};
+
+function mmdd(m, d){ return String(m+1).padStart(2,'0') + '-' + String(d).padStart(2,'0'); }
+
+const estCache = {};
+function estimateOffDays(y){
+  if (estCache[y]) return estCache[y];
+  const off = new Set();
+  for (let d = 1; d <= 8; d++) off.add('01-0' + d);
+  [[1,23],[2,8],[4,1],[4,9],[5,12],[10,4]].forEach(([m,d]) => {
+    off.add(mmdd(m,d));
+    const dt = new Date(y, m, d);
+    if (dt.getDay() === 0 || dt.getDay() === 6) {
+      const t = new Date(dt);
+      do { t.setDate(t.getDate() + 1); }
+      while (t.getDay() === 0 || t.getDay() === 6 || off.has(mmdd(t.getMonth(), t.getDate())));
+      off.add(mmdd(t.getMonth(), t.getDate()));
+    }
+  });
+  estCache[y] = off;
+  return off;
+}
+
+function isWorkday(y, m, d){
+  const dt = new Date(y, m, d);
+  const wknd = dt.getDay() === 0 || dt.getDay() === 6;
+  const key = mmdd(m, d);
+  const cal = RU_CAL[y];
+  if (cal) {
+    if (wknd) return cal.workWknd.includes(key);
+    return !cal.off.includes(key);
+  }
+  return !wknd && !estimateOffDays(y).has(key);
+}
+function calStatus(y){ return RU_CAL[y] ? RU_CAL[y].status : 'estimate'; }
+
+function workdays(y, m, d1, d2){
+  let n = 0;
+  const last = new Date(y, m+1, 0).getDate();
+  for (let d = Math.max(1,d1); d <= Math.min(d2,last); d++) if (isWorkday(y, m, d)) n++;
+  return n;
+}
+
+/* ================= данные ================= */
+const SLOT_COLORS = ['var(--s1)','var(--s2)','var(--s3)','var(--s4)','var(--s5)','var(--s6)','var(--s7)','var(--s8)'];
+const GRAY = 'var(--muted)';
+
+const DEFAULT_CATEGORIES = [
+  {id:'credit',    name:'Кредитные платежи', slot:0},
+  {id:'home',      name:'Квартира и ЖКХ',    slot:1},
+  {id:'transport', name:'Транспорт',          slot:2},
+  {id:'food',      name:'Продукты',           slot:3},
+  {id:'telecom',   name:'Связь и интернет',   slot:4},
+  {id:'health',    name:'Здоровье',           slot:5},
+  {id:'fun',       name:'Развлечения',        slot:6},
+  {id:'other',     name:'Прочее',             slot:7},
+];
+
+/* план: months[key].plans[catId] = {a, s, aPaid, sPaid, aDate, sDate} */
+let state = {
+  version: 4,
+  settings: {oklad: 0, auto: false},
+  categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
+  credits: [],
+  months: {},
+  updatedAt: new Date().toISOString()
+};
+
+let currentKey = monthKey(new Date());
+
+function monthKey(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0'); }
+function keyToDate(k){ const [y,m] = k.split('-').map(Number); return new Date(y, m-1, 1); }
+function uid(){ return Math.random().toString(36).slice(2,10); }
+function prevMonthKey(k){ const d = keyToDate(k); d.setMonth(d.getMonth()-1); return monthKey(d); }
+
+function newMonth(key){
+  const d = keyToDate(key);
+  const y = d.getFullYear(), m = d.getMonth();
+  let plans = {}, incomes = null;
+  let pk = key;
+  for (let i = 0; i < 12; i++) {
+    pk = prevMonthKey(pk);
+    if (state.months[pk]) {
+      const src = state.months[pk].plans || {};
+      Object.keys(src).forEach(catId => {
+        plans[catId] = {a: +src[catId].a || 0, s: +src[catId].s || 0, aPaid: false, sPaid: false, aDate: null, sDate: null};
+      });
+      incomes = (state.months[pk].incomes || [])
+        .filter(inc => inc.kind === 'advance' || inc.kind === 'salary')
+        .map(inc => ({id: uid(), label: inc.label, kind: inc.kind, date: shiftDate(inc.date, y, m), amount: inc.amount}));
+      break;
+    }
+  }
+  if (!incomes || !incomes.length) {
+    incomes = [
+      {id: uid(), kind:'advance', label:'Аванс',    date: dstr(y,m,20), amount: 0},
+      {id: uid(), kind:'salary',  label:'Зарплата', date: dstr(y,m,5),  amount: 0},
+    ];
+  }
+  return {incomes, plans};
+}
+function dstr(y,m,day){
+  const last = new Date(y, m+1, 0).getDate();
+  return y + '-' + String(m+1).padStart(2,'0') + '-' + String(Math.min(day,last)).padStart(2,'0');
+}
+function shiftDate(dateStr, y, m){
+  const day = dateStr ? Number(dateStr.split('-')[2]) : 1;
+  return dstr(y, m, day || 1);
+}
+function getMonth(key){
+  if (!state.months[key]) state.months[key] = newMonth(key);
+  return state.months[key];
+}
+
+/* строгая миграция из старого Budg и раннего Budg v2 */
+function safeMoney(value){
+  const number = Number(value);
+  return Number.isFinite(number) && number >= 0 ? number : 0;
+}
+function safeDate(value, key, fallbackDay = 1){
+  const match = String(value || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (match && `${match[1]}-${match[2]}` === key) {
+    const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+    if (date.getFullYear() === Number(match[1]) && date.getMonth() === Number(match[2]) - 1 && date.getDate() === Number(match[3])) return String(value);
+  }
+  const date = keyToDate(key);
+  return dstr(date.getFullYear(), date.getMonth(), fallbackDay);
+}
+function freeSlotFor(categories){
+  const occupied = new Set(categories.map(category => category.slot));
+  for (let index = 0; index < 8; index++) if (!occupied.has(index)) return index;
+  return null;
+}
+function migrate(raw){
+  const source = raw && typeof raw === 'object' ? raw : {};
+  const usedIds = new Set();
+  const rawCategories = Array.isArray(source.categories) ? source.categories : [];
+  let categories = rawCategories.map((item, index) => {
+    const name = String(typeof item === 'string' ? item : item?.name || '').trim().slice(0, 30);
+    if (!name) return null;
+    const isOther = ['другое','прочее'].includes(name.toLowerCase());
+    let id = isOther ? 'other' : String(item?.id || `cat-${index + 1}`).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40);
+    if (!id || usedIds.has(id)) id = `cat-${index + 1}-${uid()}`;
+    usedIds.add(id);
+    const slot = Number.isInteger(item?.slot) && item.slot >= 0 && item.slot < 8 ? item.slot : index < 8 ? index : null;
+    return {id, name, slot};
+  }).filter(Boolean);
+  if (!categories.length) categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+  if (!categories.some(category => category.id === 'other')) categories.push({id:'other', name:'Прочее', slot:freeSlotFor(categories)});
+
+  const categoryId = value => {
+    const text = String(value || '').toLowerCase();
+    return categories.find(category => category.id === value || category.name.toLowerCase() === text)?.id || 'other';
+  };
+  const result = {
+    version: 4,
+    settings: {oklad:safeMoney(source.settings?.oklad), auto:Boolean(source.settings?.auto)},
+    categories,
+    credits: (Array.isArray(source.credits) ? source.credits : []).filter(item => item && typeof item === 'object').map(item => ({
+      id:String(item.id || uid()), name:String(item.name || 'Кредит').slice(0,40),
+      principal:safeMoney(item.principal ?? item.balance ?? item.remaining), rate:safeMoney(item.rate),
+      payment:safeMoney(item.payment ?? item.monthlyPayment), day:Math.min(31, Math.max(1, Number(item.day) || 1))
+    })),
+    months: {},
+    updatedAt: Number.isFinite(Date.parse(source.updatedAt)) ? source.updatedAt : new Date().toISOString()
+  };
+
+  Object.entries(source.months || {}).forEach(([key, month]) => {
+    if (!/^\d{4}-\d{2}$/.test(key) || !month || typeof month !== 'object') return;
+    const date = keyToDate(key);
+    const incomes = [];
+    const plans = {};
+    const allPaid = {};
+    const ensure = id => plans[id] || (plans[id] = {a:0,s:0,aPaid:false,sPaid:false,aDate:null,sDate:null});
+
+    if (Array.isArray(month.transactions)) {
+      month.transactions.filter(Boolean).forEach(transaction => {
+        const amount = safeMoney(transaction.amount);
+        const txDate = safeDate(transaction.date, key, 1);
+        const stage = Number(txDate.slice(-2)) <= 15 ? 'a' : 's';
+        if (transaction.type === 'income') {
+          incomes.push({id:String(transaction.id || uid()),kind:'other',fund:stage,label:String(transaction.name || transaction.title || 'Доход').slice(0,60),date:txDate,amount});
+          return;
+        }
+        const id = categoryId(transaction.category);
+        const plan = ensure(id);
+        plan[stage] += amount;
+        const flag = `${id}:${stage}`;
+        allPaid[flag] = (allPaid[flag] ?? true) && !transaction.planned;
+        if (!transaction.planned) plan[`${stage}Date`] = txDate;
+      });
+      Object.entries(allPaid).forEach(([flag, paid]) => {
+        const [id, stage] = flag.split(':');
+        ensure(id)[`${stage}Paid`] = paid;
+      });
+    } else {
+      (Array.isArray(month.incomes) ? month.incomes : []).filter(Boolean).forEach(income => {
+        const kind = income.kind === 'advance' || income.kind === 'salary' ? income.kind : 'other';
+        incomes.push({
+          id:String(income.id || uid()), kind,
+          ...(kind === 'other' ? {fund:income.fund === 's' ? 's' : 'a'} : {}),
+          label:String(income.label || income.name || (kind === 'advance' ? 'Аванс' : kind === 'salary' ? 'Зарплата' : 'Доход')).slice(0,60),
+          date:safeDate(income.date, key, kind === 'advance' ? 20 : kind === 'salary' ? 5 : 1), amount:safeMoney(income.amount)
+        });
+      });
+      Object.entries(month.plans || {}).forEach(([rawId, value]) => {
+        const id = categoryId(rawId);
+        const sourcePlan = typeof value === 'number' ? {a:value} : value || {};
+        plans[id] = {
+          a:safeMoney(sourcePlan.a),s:safeMoney(sourcePlan.s),
+          aPaid:Boolean(sourcePlan.aPaid) && safeMoney(sourcePlan.a) > 0,
+          sPaid:Boolean(sourcePlan.sPaid) && safeMoney(sourcePlan.s) > 0,
+          aDate:sourcePlan.aPaid ? safeDate(sourcePlan.aDate,key,1) : null,
+          sDate:sourcePlan.sPaid ? safeDate(sourcePlan.sDate,key,16) : null
+        };
+      });
+      (Array.isArray(month.expenses) ? month.expenses : []).filter(Boolean).forEach(expense => {
+        const id = categoryId(expense.catId || expense.category);
+        const stage = expense.stage === 's' ? 's' : 'a';
+        const plan = ensure(id);
+        const amount = safeMoney(expense.amount);
+        if (!plan[stage]) plan[stage] = amount;
+        if (amount >= plan[stage] - 0.005) {
+          plan[`${stage}Paid`] = true;
+          plan[`${stage}Date`] = safeDate(expense.date,key,stage === 'a' ? 1 : 16);
+        }
+      });
+    }
+
+    if (!incomes.length) incomes.push(
+      {id:uid(),kind:'advance',label:'Аванс',date:dstr(date.getFullYear(),date.getMonth(),20),amount:0},
+      {id:uid(),kind:'salary',label:'Зарплата',date:dstr(date.getFullYear(),date.getMonth(),5),amount:0}
+    );
+    result.months[key] = {incomes,plans};
+  });
+  return result;
+}
+
+/* ================= форматирование ================= */
+const fmt = new Intl.NumberFormat('ru-RU', {maximumFractionDigits: 0});
+const fmt2 = new Intl.NumberFormat('ru-RU', {minimumFractionDigits: 0, maximumFractionDigits: 2});
+function rub(v){ return fmt.format(Math.round(v)) + ' ₽'; }
+function rub2(v){ return fmt2.format(v) + ' ₽'; }
+function monthTitle(key){
+  return keyToDate(key).toLocaleDateString('ru-RU', {month:'long', year:'numeric'}).replace(' г.', '');
+}
+function shortDate(iso){
+  if (!iso) return '';
+  return new Date(iso + 'T00:00:00').toLocaleDateString('ru-RU', {day:'numeric', month:'short'});
+}
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function catById(id){ return state.categories.find(c => c.id === id); }
+function catColor(cat){ return (cat && cat.slot != null && cat.slot < 8) ? SLOT_COLORS[cat.slot] : GRAY; }
+
+/* планы */
+function getPlan(m, catId){
+  return m.plans[catId] || null;
+}
+function ensurePlan(m, catId){
+  if (!m.plans[catId]) m.plans[catId] = {a:0, s:0, aPaid:false, sPaid:false, aDate:null, sDate:null};
+  return m.plans[catId];
+}
+function cleanPlan(m, catId){
+  const p = m.plans[catId];
+  if (p && !p.a && !p.s) delete m.plans[catId];
+}
+function totalPlan(m){ return Object.values(m.plans).reduce((s,p) => s + (+p.a||0) + (+p.s||0), 0); }
+function totalPaid(m){
+  return Object.values(m.plans).reduce((s,p) => s + (p.aPaid ? +p.a||0 : 0) + (p.sPaid ? +p.s||0 : 0), 0);
+}
+function countPayments(m){
+  let total = 0, paid = 0;
+  Object.values(m.plans).forEach(p => {
+    if (+p.a > 0) { total++; if (p.aPaid) paid++; }
+    if (+p.s > 0) { total++; if (p.sPaid) paid++; }
+  });
+  return {total, paid};
+}
+function stageIncome(m, st){
+  return m.incomes.reduce((s, inc) => {
+    if (inc.kind === 'advance') return st === 'a' ? s + (+inc.amount||0) : s;
+    if (inc.kind === 'salary')  return st === 's' ? s + (+inc.amount||0) : s;
+    return (inc.fund || 'a') === st ? s + (+inc.amount||0) : s;
+  }, 0);
+}
+
+/* авторасчёт аванса и зарплаты по рабочим дням */
+function autoSplit(key){
+  const d = keyToDate(key);
+  const y = d.getFullYear(), m = d.getMonth();
+  const lastDay = new Date(y, m+1, 0).getDate();
+  const wd1 = workdays(y, m, 1, 15);
+  const wd2 = workdays(y, m, 16, lastDay);
+  const total = wd1 + wd2;
+  const oklad = +state.settings.oklad || 0;
+  const advance = total > 0 ? Math.round(oklad * wd1 / total) : 0;
+  return {wd1, wd2, total, advance, salary: oklad - advance, status: calStatus(y)};
+}
+function applyAuto(m){
+  if (!state.settings.auto || !(+state.settings.oklad > 0)) return;
+  const sp = autoSplit(currentKey);
+  m.incomes.forEach(inc => {
+    if (inc.kind === 'advance') inc.amount = sp.advance;
+    if (inc.kind === 'salary')  inc.amount = sp.salary;
+  });
+}
+
+/* ================= кредиты ================= */
+function creditCalc(c){
+  const S0 = +c.principal || 0, rate = +c.rate || 0, P = +c.payment || 0;
+  if (S0 <= 0 || P <= 0) return null;
+  const i = rate / 100 / 12;
+  if (i > 0 && P <= S0 * i + 0.005) return {never: true, monthlyInterest: S0 * i};
+  let S = S0, paid = 0, n = 0;
+  while (S > 0.005 && n < 1200) {
+    const interest = S * i;
+    const pay = Math.min(P, S + interest);
+    S = S + interest - pay;
+    paid += pay;
+    n++;
+  }
+  const today = new Date();
+  const day = Math.min(Math.max(+c.day || 1, 1), 31);
+  let first = new Date(today.getFullYear(), today.getMonth(), 1);
+  if (today.getDate() > day) first.setMonth(first.getMonth() + 1);
+  const close = new Date(first.getFullYear(), first.getMonth() + n - 1, 1);
+  return {n, paid, over: paid - S0, close};
+}
+
+/* ================= рендеринг ================= */
+const $ = id => document.getElementById(id);
+
+function render(){
+  const m = getMonth(currentKey);
+  applyAuto(m);
+  $('monthName').textContent = monthTitle(currentKey);
+
+  const totalIncome = m.incomes.reduce((s,i) => s + (+i.amount || 0), 0);
+  const paidSum = totalPaid(m);
+  const balance = totalIncome - paidSum;
+  const plan = totalPlan(m);
+  const cnt = countPayments(m);
+
+  $('tIncome').textContent = rub(totalIncome);
+  $('tIncomeSub').textContent = 'аванс ' + rub(stageIncome(m,'a')) + ' · зарплата ' + rub(stageIncome(m,'s'));
+  $('tExpense').textContent = rub(paidSum);
+  $('tExpenseSub').textContent = cnt.total ? ('платежей: ' + cnt.paid + ' из ' + cnt.total) : 'платежи не запланированы';
+  const bEl = $('tBalance');
+  bEl.textContent = (balance > 0 ? '+' : '') + rub(balance);
+  bEl.className = 'val ' + (balance > 0 ? 'pos' : balance < 0 ? 'neg' : '');
+  if (plan > 0) {
+    const left = plan - paidSum;
+    $('tPlan').textContent = rub(plan);
+    $('tPlanSub').textContent = left > 0 ? ('осталось оплатить ' + rub(left)) : 'всё оплачено 🎉';
+  } else {
+    $('tPlan').textContent = '—';
+    $('tPlanSub').textContent = 'задай платежи в этапах ниже';
+  }
+
+  renderOklad();
+  renderIncomes(m);
+  renderCatManage();
+  renderStage(m, 'a');
+  renderStage(m, 's');
+  renderCredits();
+  renderChart(m);
+  if (typeof persist === 'function') persist();
+}
+
+/* ---- оклад и рабочие дни ---- */
+function renderOklad(){
+  const ok = $('oklad'), auto = $('autoCalc');
+  if (document.activeElement !== ok) ok.value = state.settings.oklad || '';
+  auto.checked = !!state.settings.auto;
+  const sp = autoSplit(currentKey);
+  let html = '<b>' + monthTitle(currentKey) + ':</b> рабочих дней — <b>' + sp.total + '</b>' +
+    ' (с 1 по 15 число: ' + sp.wd1 + ', с 16 числа: ' + sp.wd2 + ')';
+  if (state.settings.auto && +state.settings.oklad > 0) {
+    html += '<br>аванс = ' + sp.wd1 + '/' + sp.total + ' дохода = <b>' + rub(sp.advance) + '</b>, зарплата = <b>' + rub(sp.salary) + '</b>';
+  }
+  html += '<br><span style="opacity:.8">' + CAL_STATUS[sp.status] + '</span>';
+  $('wdInfo').innerHTML = html;
+}
+
+/* ---- поступления ---- */
+function renderIncomes(m){
+  const box = $('incomeList');
+  box.innerHTML = '';
+  const autoOn = state.settings.auto && +state.settings.oklad > 0;
+  m.incomes.forEach(inc => {
+    const row = document.createElement('div');
+    row.className = 'inc-row';
+    const fixed = inc.kind === 'advance' || inc.kind === 'salary';
+    row.innerHTML =
+      '<div class="inc-name">' +
+        (fixed ? esc(inc.label) + '<span class="tag">' + (inc.kind === 'advance' ? '1-я выплата' : '2-я выплата') + '</span>'
+               : '<input type="text" data-f="label" style="width:100%;padding:6px 8px;font-size:13.5px" value="' + esc(inc.label) + '" placeholder="Название дохода">') +
+      '</div>' +
+      (!fixed ? '<select data-f="fund" title="К какому этапу отнести"><option value="a"' + ((inc.fund||'a')==='a'?' selected':'') + '>к авансу</option><option value="s"' + (inc.fund==='s'?' selected':'') + '>к зарплате</option></select>' : '') +
+      '<input type="date" data-f="date" value="' + esc(inc.date || '') + '">' +
+      '<input type="number" class="amount" data-f="amount" min="0" step="0.01" placeholder="0" value="' + (inc.amount || '') + '"' + (fixed && autoOn ? ' disabled title="Считается автоматически из дохода в месяц"' : '') + '>' +
+      (fixed ? '<span style="width:27px"></span>' : '<button class="del" title="Удалить">✕</button>');
+    row.querySelectorAll('[data-f]').forEach(el => {
+      el.addEventListener('change', () => {
+        if (el.dataset.f === 'amount') inc.amount = +el.value || 0;
+        else inc[el.dataset.f] = el.value;
+        render();
+      });
+    });
+    const del = row.querySelector('.del');
+    if (del) del.addEventListener('click', () => { m.incomes = m.incomes.filter(x => x.id !== inc.id); render(); });
+    box.appendChild(row);
+  });
+}
+
+/* ---- управление категориями ---- */
+function renderCatManage(){
+  const box = $('catManage');
+  box.innerHTML = '';
+  state.categories.forEach(cat => {
+    const row = document.createElement('div');
+    row.className = 'catm-row';
+    row.innerHTML =
+      '<i class="dot" style="background:' + catColor(cat) + '"></i>' +
+      '<input type="text" value="' + esc(cat.name) + '" maxlength="30">' +
+      (cat.id === 'other' ? '<span style="width:27px" title="Служебная категория"></span>' : '<button class="del" title="Удалить категорию">✕</button>');
+    row.querySelector('input').addEventListener('change', e => {
+      const v = e.target.value.trim();
+      if (v) cat.name = v;
+      render();
+    });
+    const del = row.querySelector('.del');
+    if (del) del.addEventListener('click', () => deleteCategory(cat));
+    box.appendChild(row);
+  });
+}
+function deleteCategory(cat){
+  let used = 0;
+  Object.values(state.months).forEach(m => { if (m.plans[cat.id]) used++; });
+  const msg = used > 0
+    ? 'Удалить категорию «' + cat.name + '»? Её платежи будут убраны из планов (' + used + ' мес.).'
+    : 'Удалить категорию «' + cat.name + '»?';
+  if (!confirm(msg)) return;
+  Object.values(state.months).forEach(m => { delete m.plans[cat.id]; });
+  state.categories = state.categories.filter(c => c.id !== cat.id);
+  render();
+  toast('Категория удалена');
+}
+function freeSlot(){
+  const usedSlots = new Set(state.categories.map(c => c.slot));
+  for (let i = 0; i < 8; i++) if (!usedSlots.has(i)) return i;
+  return null;
+}
+
+/* ---- этапы платежей ---- */
+const forceRows = {a: new Set(), s: new Set()};
+
+function renderStage(m, st){
+  const box = $(st === 'a' ? 'stageA' : 'stageS');
+  box.innerHTML = '';
+  const income = stageIncome(m, st);
+  $(st === 'a' ? 'sumA' : 'sumS').textContent = 'поступление: ' + rub(income);
+
+  const rows = state.categories.filter(cat => {
+    const p = getPlan(m, cat.id);
+    return (p && +p[st] > 0) || forceRows[st].has(cat.id);
+  });
+  if (!rows.length) box.innerHTML = '<div class="empty">Добавь платежи, которые делаешь ' + (st === 'a' ? 'с аванса' : 'с зарплаты') + '</div>';
+
+  let planSum = 0, paidSum = 0;
+  rows.forEach(cat => {
+    const p = getPlan(m, cat.id);
+    const plan = p ? +p[st] || 0 : 0;
+    const paid = !!(p && p[st + 'Paid'] && plan > 0);
+    const payDate = p ? p[st + 'Date'] : null;
+    planSum += plan;
+    if (paid) paidSum += plan;
+
+    const row = document.createElement('div');
+    row.className = 'plan-row' + (paid ? ' paid' : '');
+    row.innerHTML =
+      '<label class="pay-check" title="' + (paid ? 'Оплачено' : 'Отметить как оплаченный') + '"><input type="checkbox"' + (paid ? ' checked' : '') + (plan > 0 ? '' : ' disabled') + '></label>' +
+      '<div class="plan-info">' +
+        '<div class="plan-top">' +
+          '<span class="cat-name"><i class="dot" style="background:' + catColor(cat) + '"></i>' + esc(cat.name) + '</span>' +
+          '<span class="plan-nums">' + (paid ? '<span class="paid-mark">✓ оплачено' + (payDate ? ' ' + shortDate(payDate) : '') + '</span>' : (plan > 0 ? 'не оплачено' : 'укажи сумму →')) + '</span>' +
+        '</div>' +
+        '<div class="meter"><i style="width:' + (paid ? 100 : 0) + '%"></i></div>' +
+      '</div>' +
+      '<input type="number" class="plan-amount" min="0" step="100" placeholder="сумма, ₽" value="' + (plan || '') + '">' +
+      '<button class="del" title="Убрать из этапа">✕</button>';
+
+    row.querySelector('.pay-check input').addEventListener('change', e => {
+      const pp = ensurePlan(m, cat.id);
+      pp[st + 'Paid'] = e.target.checked;
+      pp[st + 'Date'] = e.target.checked ? new Date().toISOString().slice(0,10) : null;
+      render();
+    });
+    row.querySelector('.plan-amount').addEventListener('change', e => {
+      const pp = ensurePlan(m, cat.id);
+      pp[st] = +e.target.value || 0;
+      if (!pp[st]) { pp[st + 'Paid'] = false; pp[st + 'Date'] = null; }
+      cleanPlan(m, cat.id);
+      forceRows[st].delete(cat.id);
+      if (!pp[st] && !getPlan(m, cat.id)) forceRows[st].add(cat.id); // оставить пустую строку видимой
+      render();
+    });
+    row.querySelector('.del').addEventListener('click', () => {
+      const pp = getPlan(m, cat.id);
+      if (pp) { pp[st] = 0; pp[st + 'Paid'] = false; pp[st + 'Date'] = null; cleanPlan(m, cat.id); }
+      forceRows[st].delete(cat.id);
+      render();
+    });
+    box.appendChild(row);
+  });
+
+  const sel = $(st === 'a' ? 'addSelA' : 'addSelS');
+  const inStage = new Set(rows.map(c => c.id));
+  const avail = state.categories.filter(c => !inStage.has(c.id));
+  sel.innerHTML = avail.length
+    ? avail.map(c => '<option value="' + c.id + '">' + esc(c.name) + '</option>').join('')
+    : '<option value="">все категории уже в этапе</option>';
+  sel.disabled = !avail.length;
+
+  const free = income - planSum;
+  $(st === 'a' ? 'totalA' : 'totalS').innerHTML =
+    '<span>По плану: <b>' + rub(planSum) + '</b></span>' +
+    '<span>Оплачено: <b>' + rub(paidSum) + '</b></span>' +
+    '<span>Свободно: <b class="' + (free >= 0 ? 'free-pos' : 'free-neg') + '">' + (free >= 0 ? '' : '−') + rub(Math.abs(free)) + '</b></span>';
+}
+
+$('addBtnA').addEventListener('click', () => addToStage('a'));
+$('addBtnS').addEventListener('click', () => addToStage('s'));
+function addToStage(st){
+  const sel = $(st === 'a' ? 'addSelA' : 'addSelS');
+  if (!sel.value) return;
+  forceRows[st].add(sel.value);
+  render();
+}
+
+/* ---- кредиты ---- */
+$('addCredit').addEventListener('click', () => {
+  const name = $('crName').value.trim() || 'Кредит';
+  const principal = +$('crSum').value, rate = +$('crRate').value, payment = +$('crPay').value, day = +$('crDay').value || 1;
+  if (!(principal > 0)) { toast('Укажи остаток долга'); return; }
+  if (!(payment > 0)) { toast('Укажи ежемесячный платёж'); return; }
+  state.credits.push({id: uid(), name, principal, rate: rate || 0, payment, day});
+  ['crName','crSum','crRate','crPay','crDay'].forEach(id => $(id).value = '');
+  render();
+});
+
+function renderCredits(){
+  const box = $('creditTable'), sum = $('creditSummary');
+  if (!state.credits.length) {
+    box.innerHTML = '<div class="empty">Добавь кредит — посчитаю переплату и дату закрытия</div>';
+    sum.style.display = 'none';
+    return;
+  }
+  let html = '<div style="overflow-x:auto"><table><thead><tr><th>Название</th><th class="num">Остаток долга</th><th class="num">Ставка</th><th class="num">Платёж/мес</th><th class="num">День платежа</th><th class="num">Осталось платежей</th><th class="num">Переплата</th><th>Дата закрытия</th><th></th></tr></thead><tbody>';
+  let totalPay = 0, totalOver = 0, hasNever = false;
+  state.credits.forEach(c => {
+    const r = creditCalc(c);
+    totalPay += +c.payment || 0;
+    let cells;
+    if (!r) cells = '<td class="num">—</td><td class="num">—</td><td>—</td>';
+    else if (r.never) { hasNever = true; cells = '<td class="num">∞</td><td class="num warn-text">платёж меньше процентов (' + rub(r.monthlyInterest) + '/мес)</td><td>—</td>'; }
+    else {
+      totalOver += r.over;
+      cells = '<td class="num">' + r.n + '</td><td class="num">' + rub(r.over) + '</td><td style="white-space:nowrap">' + closeStr(r.close) + '</td>';
+    }
+    html += '<tr data-id="' + c.id + '">' +
+      '<td>' + esc(c.name) + '</td>' +
+      '<td class="num">' + rub(c.principal) + '</td>' +
+      '<td class="num">' + fmt2.format(c.rate) + '%</td>' +
+      '<td class="num">' + rub(c.payment) + '</td>' +
+      '<td class="num">' + c.day + '-е</td>' +
+      cells +
+      '<td style="width:34px"><button class="del" title="Удалить">✕</button></td></tr>';
+  });
+  html += '</tbody></table></div>';
+  box.innerHTML = html;
+  box.querySelectorAll('tr[data-id] .del').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.closest('tr').dataset.id;
+      state.credits = state.credits.filter(x => x.id !== id);
+      render();
+    });
+  });
+  sum.style.display = 'block';
+  sum.innerHTML = 'Итого платежи по кредитам: <b>' + rub(totalPay) + ' в месяц</b>' +
+    (totalOver > 0 ? ' · суммарная переплата до закрытия: <b>' + rub(totalOver) + '</b>' : '') +
+    (hasNever ? ' · <span class="warn-text">один из кредитов не гасится при текущем платеже</span>' : '');
+}
+function closeStr(d){
+  return d.toLocaleDateString('ru-RU', {month:'long', year:'numeric'}).replace(' г.','');
+}
+
+/* ---- диаграмма ---- */
+function renderChart(m){
+  const box = $('chart');
+  box.innerHTML = '';
+  const rows = state.categories
+    .map(cat => {
+      const p = getPlan(m, cat.id);
+      const plan = p ? (+p.a||0) + (+p.s||0) : 0;
+      const paid = p ? (p.aPaid ? +p.a||0 : 0) + (p.sPaid ? +p.s||0 : 0) : 0;
+      return {cat, paid, plan};
+    })
+    .filter(r => r.plan > 0)
+    .sort((a,b) => b.plan - a.plan);
+  if (!rows.length) {
+    box.innerHTML = '<div class="empty">Задай платежи в этапах — здесь появится диаграмма</div>';
+    return;
+  }
+  const max = Math.max(...rows.map(r => r.plan)) || 1;
+  rows.forEach(r => {
+    const w = Math.max(0.5, r.paid / max * 100);
+    const pw = Math.min(100, r.plan / max * 100);
+    const div = document.createElement('div');
+    div.className = 'chart-row';
+    div.innerHTML =
+      '<span class="cat-name" title="' + esc(r.cat.name) + '"><i class="dot" style="background:' + catColor(r.cat) + '"></i>' + esc(r.cat.name) + '</span>' +
+      '<div class="bar-track">' +
+        (r.paid > 0 ? '<div class="bar" style="width:' + w + '%;background:' + catColor(r.cat) + '"></div>' : '') +
+        '<div class="plan-tick" style="left:calc(' + pw + '% - 1px)"></div>' +
+      '</div>' +
+      '<span class="chart-val">' + rub(r.paid) + ' / ' + rub(r.plan) + '</span>';
+    const track = div.querySelector('.bar-track');
+    track.addEventListener('mousemove', ev => showTip(ev, r));
+    track.addEventListener('mouseleave', hideTip);
+    box.appendChild(div);
+  });
+}
+const tip = document.getElementById('tooltip');
+function showTip(ev, r){
+  const left = r.plan - r.paid;
+  tip.innerHTML = '<b>' + esc(r.cat.name) + '</b><br>' +
+    '<span class="tt-line">Оплачено: ' + rub2(r.paid) + '</span>' +
+    '<br><span class="tt-line">План: ' + rub2(r.plan) + '</span>' +
+    '<br><span class="tt-line">' + (left > 0 ? 'Осталось: ' + rub2(left) : 'Всё оплачено') + '</span>';
+  tip.style.display = 'block';
+  const x = Math.min(ev.clientX + 14, window.innerWidth - tip.offsetWidth - 10);
+  tip.style.left = x + 'px';
+  tip.style.top = (ev.clientY + 16) + 'px';
+}
+function hideTip(){ tip.style.display = 'none'; }
+
+/* ================= действия ================= */
+$('prevM').addEventListener('click', () => { currentKey = prevMonthKey(currentKey); forceRows.a.clear(); forceRows.s.clear(); render(); });
+$('nextM').addEventListener('click', () => { const d = keyToDate(currentKey); d.setMonth(d.getMonth()+1); currentKey = monthKey(d); forceRows.a.clear(); forceRows.s.clear(); render(); });
+
+$('oklad').addEventListener('input', e => { state.settings.oklad = safeMoney(e.target.value); render(); });
+$('autoCalc').addEventListener('change', e => { state.settings.auto = e.target.checked; render(); });
+
+$('addIncome').addEventListener('click', () => {
+  const m = getMonth(currentKey);
+  const d = keyToDate(currentKey);
+  m.incomes.push({id: uid(), kind:'other', fund:'a', label:'', date: dstr(d.getFullYear(), d.getMonth(), Math.min(new Date().getDate(), 28)), amount: 0});
+  render();
+});
+
+$('addCat').addEventListener('click', () => {
+  const name = $('newCatName').value.trim();
+  if (!name) return;
+  if (state.categories.some(c => c.name.toLowerCase() === name.toLowerCase())) { toast('Такая категория уже есть'); return; }
+  state.categories.push({id: uid(), name, slot: freeSlot()});
+  $('newCatName').value = '';
+  render();
+});
+$('newCatName').addEventListener('keydown', e => { if (e.key === 'Enter') $('addCat').click(); });
+
+/* ---- экспорт / импорт ---- */
+$('btnExport').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type: 'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'бюджет-' + currentKey + '.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast('Файл с данными скачан');
+});
+$('btnImport').addEventListener('click', () => $('fileImport').click());
+$('fileImport').addEventListener('change', e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (!data || typeof data.months !== 'object' || !Array.isArray(data.categories)) throw 0;
+      if (storageOk()) localStorage.setItem('budg-v2-before-import', JSON.stringify(state));
+      state = migrate(data);
+      render();
+      toast('Данные загружены; предыдущая копия сохранена локально');
+    } catch { toast('Не удалось прочитать файл — это точно файл бюджета?'); }
+  };
+  reader.readAsText(f);
+  e.target.value = '';
+});
+
+let toastT;
+function toast(msg){
+  const t = $('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(toastT);
+  toastT = setTimeout(() => t.style.display = 'none', 2600);
+}
+
+/* ================= автосохранение на устройстве ================= */
+const LS_KEY = 'moy-budget-data';
+let lastSavedSnapshot = '';
+let cloudTimer;
+let cloudBusy = false;
+function storageOk(){
+  try { return typeof localStorage !== 'undefined'; } catch { return false; }
+}
+function dataSnapshot(value = state){
+  const copy = {...value};
+  delete copy.updatedAt;
+  return JSON.stringify(copy);
+}
+function loadSaved(){
+  if (!storageOk()) return;
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    if (d && typeof d.months === 'object' && Array.isArray(d.categories)) {
+      state = migrate(d);
+      lastSavedSnapshot = dataSnapshot(state);
+    }
+  } catch {}
+}
+function persist(){
+  if (!storageOk()) return;
+  try {
+    const snapshot = dataSnapshot(state);
+    const changed = snapshot !== lastSavedSnapshot;
+    if (changed) state.updatedAt = new Date().toISOString();
+    localStorage.setItem(LS_KEY, JSON.stringify(state));
+    lastSavedSnapshot = snapshot;
+    if (changed) scheduleCloudSync();
+  } catch {}
+}
+
+/* ================= зашифрованная синхронизация через GitHub ================= */
+const Cloud = window.BudgCloud;
+let cloudFieldsInitialized = false;
+function setCloudStatus(message, kind = ''){
+  $('cloudStatus').textContent = message;
+  $('cloudDot').className = `sync-dot ${kind}`.trim();
+}
+function fillCloudFields(force = false){
+  if (cloudFieldsInitialized && !force) return;
+  const saved = Cloud?.savedConfig?.() || {};
+  $('githubOwner').value = saved.owner || 'wfdday';
+  $('githubRepo').value = saved.repo || 'Budg-data';
+  $('rememberGithubToken').checked = Boolean(saved.rememberToken);
+  $('githubToken').placeholder = saved.hasToken
+    ? 'Токен уже сохранён — можно оставить пустым'
+    : 'Fine-grained token GitHub';
+  cloudFieldsInitialized = true;
+}
+function updateCloudUi(){
+  fillCloudFields();
+  const session = Cloud?.session?.();
+  $('cloudForm').hidden = Boolean(session);
+  $('cloudActions').hidden = !session;
+  if (session) {
+    setCloudStatus(
+      `Подключён ${session.owner}/${session.repo}. ${navigator.onLine ? 'Готово к синхронизации.' : 'Сейчас нет сети; локальная копия продолжает работать.'}`,
+      navigator.onLine ? 'ok' : 'busy'
+    );
+    return;
+  }
+  const saved = Cloud?.savedConfig?.();
+  if (saved?.hasToken) {
+    setCloudStatus('Токен этого устройства сохранён. Введите пароль шифрования, чтобы открыть облачную копию.', '');
+  } else {
+    setCloudStatus('Подключите отдельный приватный репозиторий GitHub и fine-grained token с правом Contents: Read and write.', '');
+  }
+}
+function cloudTimestamp(row){
+  const value = row?.payload?.updatedAt || row?.updated_at;
+  const timestamp = Date.parse(value || '');
+  return Number.isFinite(timestamp) ? timestamp : 0;
+}
+function localTimestamp(){
+  const timestamp = Date.parse(state.updatedAt || '');
+  return Number.isFinite(timestamp) ? timestamp : 0;
+}
+function applyCloudPayload(row){
+  if (!row?.payload || typeof row.payload !== 'object') throw new Error('В облаке нет корректной копии бюджета');
+  state = migrate(row.payload);
+  state.updatedAt = row.payload.updatedAt || row.updated_at || new Date().toISOString();
+  lastSavedSnapshot = dataSnapshot(state);
+  if (storageOk()) localStorage.setItem(LS_KEY, JSON.stringify(state));
+  render();
+}
+async function syncCloud(interactive = false){
+  if (cloudBusy || !Cloud?.configured() || !Cloud.session() || !navigator.onLine) return;
+  cloudBusy = true;
+  setCloudStatus('Синхронизация…', 'busy');
+  try {
+    const row = await Cloud.pull();
+    if (!row) {
+      await Cloud.push(state);
+      setCloudStatus('Первая облачная копия создана.', 'ok');
+      return;
+    }
+    const remoteTime = cloudTimestamp(row);
+    const deviceTime = localTimestamp();
+    if (remoteTime > deviceTime + 1000) {
+      if (interactive && confirm('В облаке есть более свежие данные. Загрузить их на это устройство?')) {
+        applyCloudPayload(row);
+        setCloudStatus('Загружена более свежая облачная копия.', 'ok');
+      } else {
+        setCloudStatus('В облаке есть более свежая версия. Нажмите «Загрузить из облака» или «Отправить это устройство».', 'busy');
+      }
+      return;
+    }
+    if (deviceTime > remoteTime + 1000) {
+      await Cloud.push(state);
+      setCloudStatus('Изменения этого устройства отправлены в облако.', 'ok');
+      return;
+    }
+    setCloudStatus('Данные синхронизированы.', 'ok');
+  } catch (error) {
+    setCloudStatus(error.message || 'Не удалось синхронизировать данные.', 'error');
+  } finally {
+    cloudBusy = false;
+  }
+}
+function scheduleCloudSync(){
+  clearTimeout(cloudTimer);
+  if (!Cloud?.configured() || !Cloud.session()) return;
+  // Одна запись в GitHub создаёт коммит, поэтому объединяем частые правки.
+  cloudTimer = setTimeout(() => syncCloud(false), 15000);
+}
+async function forcePushCloud(){
+  if (!confirm('Заменить облачную копию данными с этого устройства?')) return;
+  setCloudStatus('Отправляю данные…', 'busy');
+  try { await Cloud.push(state, {force:true}); setCloudStatus('Зашифрованная копия на GitHub обновлена.', 'ok'); }
+  catch (error) { setCloudStatus(error.message, 'error'); }
+}
+async function forcePullCloud(){
+  if (!confirm('Заменить локальные данные облачной копией? Несохранённые локальные изменения будут потеряны.')) return;
+  setCloudStatus('Загружаю данные…', 'busy');
+  try {
+    const row = await Cloud.pull();
+    if (!row) throw new Error('Облачная копия пока не создана');
+    applyCloudPayload(row);
+    setCloudStatus('Облачная копия загружена.', 'ok');
+  } catch (error) { setCloudStatus(error.message, 'error'); }
+}
+
+$('cloudForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  setCloudStatus('Проверяю приватный репозиторий и токен…', 'busy');
+  try {
+    await Cloud.connect({
+      owner: $('githubOwner').value,
+      repo: $('githubRepo').value,
+      token: $('githubToken').value,
+      passphrase: $('cloudPassword').value,
+      rememberToken: $('rememberGithubToken').checked
+    });
+    $('githubToken').value = '';
+    $('cloudPassword').value = '';
+    cloudFieldsInitialized = false;
+    updateCloudUi();
+    await syncCloud(true);
+  } catch (error) { setCloudStatus(error.message, 'error'); }
+});
+$('syncCloud').addEventListener('click', () => syncCloud(true));
+$('pushCloud').addEventListener('click', forcePushCloud);
+$('pullCloud').addEventListener('click', forcePullCloud);
+$('signOutCloud').addEventListener('click', () => {
+  Cloud.disconnect();
+  updateCloudUi();
+});
+$('forgetCloud').addEventListener('click', () => {
+  if (!confirm('Удалить сохранённый GitHub-токен и настройки с этого устройства? Облачный файл останется в репозитории.')) return;
+  Cloud.disconnect({forget:true});
+  $('githubToken').value = '';
+  $('cloudPassword').value = '';
+  cloudFieldsInitialized = false;
+  fillCloudFields(true);
+  updateCloudUi();
+});
+window.addEventListener('online', () => { updateCloudUi(); scheduleCloudSync(); });
+window.addEventListener('offline', updateCloudUi);
+async function initCloud(){
+  updateCloudUi();
+}
+
+/* сервис-воркер для офлайн-режима (работает только с https-хостинга) */
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+}
+
+/* ================= init ================= */
+loadSaved();
+render();
+persist();
+initCloud();
+</script>
 </body>
 </html>
